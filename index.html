@@ -1,0 +1,467 @@
+<!doctype html>
+<!-- Built from shared design tokens (consistent with the program-level workflow page) — do not restyle ad hoc. -->
+<!-- Self-contained. Source of truth: workforce-delivery/playbook/curriculum-workflow/curriculum-design-workflow.md -->
+<!-- No personal names — wide-stakeholder share. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Curriculum Design — End-to-End Workflow</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#ffffff; --bg-subtle:#f7f6f3; --bg-hover:#efeeeb;
+    --text:#37352f; --text-soft:#787672; --text-muted:#9b9a97; --rule:#e9e9e7;
+    --accent:#0f6b58; --accent-soft:#ddeee6;
+    --warn:#a8574a; --warn-soft:#fbecea;
+    --blue:#337ea9; --blue-soft:#ddebf1;
+    --purple:#6940a5; --purple-soft:#e8deee;
+    --yellow-soft:#fdecc8; --yellow-text:#8a6500;
+    --orange:#c96c3f; --orange-soft:#faebdd;
+    --gray-soft:#ebeced;
+    --radius:4px; --radius-lg:6px;
+    --sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--bg); color:var(--text); font-family:var(--sans);
+    font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased; font-feature-settings:"cv11","tnum"; }
+  .page { max-width:1180px; margin:0 auto; padding:56px 48px 96px; }
+
+  /* Header */
+  .header { margin-bottom:28px; }
+  .kicker { display:flex; align-items:center; gap:10px; margin-bottom:12px;
+    font-size:13px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-soft); }
+  .kicker .pill { padding:3px 10px; border-radius:3px; letter-spacing:0.04em; background:var(--blue-soft); color:var(--blue); }
+  .title { font-size:38px; font-weight:700; line-height:1.12; letter-spacing:-0.02em; margin-bottom:10px; }
+  .subtitle { font-size:15px; color:var(--text-soft); max-width:760px; }
+  .props { display:grid; grid-template-columns:120px 1fr; gap:2px 18px; margin:22px 0 0;
+    font-size:14px; padding:16px 0 2px; border-top:1px solid var(--rule); }
+  .props dt { color:var(--text-soft); padding:5px 0; }
+  .props dd { padding:5px 0; }
+  .hint { font-size:13.5px; color:var(--text-muted); margin:18px 0 22px; }
+  .hint b { color:var(--text-soft); font-weight:600; }
+
+  /* Section heading */
+  .sec { margin:46px 0 0; }
+  .sec-h { font-size:12px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--text-muted); margin-bottom:16px; padding-bottom:8px; border-bottom:1px solid var(--rule); }
+
+  /* Framing theses */
+  .theses { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  .thesis { background:var(--bg-subtle); border:1px solid var(--rule); border-radius:var(--radius-lg); padding:15px 17px; }
+  .thesis b { display:block; font-size:14.5px; font-weight:600; margin-bottom:4px; color:var(--text); }
+  .thesis span { font-size:13.5px; color:var(--text-soft); }
+
+  /* Layout: flow + sticky panel */
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 430px; gap:44px; align-items:start; }
+  .band-label { font-size:11.5px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--text-muted); margin:18px 0 10px; }
+  .band-label:first-child { margin-top:0; }
+  .flow { position:relative; }
+
+  .stage { position:relative; display:grid; grid-template-columns:37px 1fr; gap:15px; margin-bottom:10px;
+    cursor:pointer; border:0; background:none; text-align:left; font:inherit; color:inherit; width:100%; }
+  .s-dot { width:30px; height:30px; margin-left:3px; margin-top:6px; border-radius:50%; background:var(--bg);
+    border:1.5px solid var(--text-muted); color:var(--text-soft); display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:600; z-index:1; }
+  .stage.final .s-dot { border-style:double; border-width:3px; }
+  .s-card { background:var(--bg); border:1px solid var(--rule); border-radius:var(--radius-lg);
+    padding:12px 16px 11px; transition:background 120ms, border-color 120ms; }
+  .stage:hover .s-card { background:var(--bg-subtle); }
+  .stage.active .s-dot { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .stage.active .s-card { border-color:var(--blue); background:#f4f9fc; }
+  .s-head { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .s-name { font-size:15.5px; font-weight:600; letter-spacing:-0.01em; }
+  .s-sub { font-size:13px; color:var(--text-soft); margin-top:3px; line-height:1.45; }
+
+  .badge { font-size:10.5px; font-weight:600; letter-spacing:0.03em; text-transform:uppercase;
+    padding:2px 8px; border-radius:3px; white-space:nowrap; }
+  .b-done { background:var(--accent-soft); color:var(--accent); }
+  .b-open { background:var(--blue-soft); color:var(--blue); }
+  .b-todo { background:var(--gray-soft); color:var(--text-soft); }
+  .b-partial { background:var(--yellow-soft); color:var(--yellow-text); }
+  .role { font-size:11px; color:var(--text-muted); margin-top:7px; }
+  .role b { color:var(--text-soft); font-weight:600; }
+
+  /* Sticky panel */
+  .panel-col { position:sticky; top:20px; }
+  .panel { background:var(--bg-subtle); border-radius:8px; padding:22px 24px; max-height:calc(100vh - 40px); overflow-y:auto; }
+  .p-kicker { font-size:11.5px; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px; }
+  .p-title { font-size:20px; font-weight:700; letter-spacing:-0.01em; margin-bottom:10px; }
+  .p-badges { display:flex; gap:7px; margin-bottom:14px; flex-wrap:wrap; }
+  .p-row { margin-bottom:12px; }
+  .p-row .lbl { font-size:11px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--text-muted); margin-bottom:3px; }
+  .p-row .val { font-size:14px; color:var(--text); line-height:1.5; }
+  .p-note { font-size:13px; color:var(--text-muted); margin-top:8px; }
+
+  /* Reference cards */
+  .ref { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+  .ref-card { background:var(--bg); border:1px solid var(--rule); border-radius:var(--radius-lg); padding:18px 20px; }
+  .ref-card.full { grid-column:1 / -1; }
+  .ref-card h4 { font-size:15px; font-weight:600; margin-bottom:3px; }
+  .ref-card .purpose { font-size:13px; color:var(--text-soft); margin-bottom:12px; font-style:italic; }
+  .ref-card ul { list-style:none; }
+  .ref-card li { font-size:13.5px; line-height:1.5; padding:3px 0 3px 15px; position:relative; color:var(--text); }
+  .ref-card li::before { content:"–"; position:absolute; left:0; color:var(--text-muted); }
+  .ref-card li b { font-weight:600; }
+
+  /* Competency callout */
+  .callout { background:var(--accent-soft); border-left:3px solid var(--accent); border-radius:var(--radius);
+    padding:16px 18px; font-size:14px; line-height:1.6; color:var(--text); margin-bottom:16px; }
+  .callout b { font-weight:600; }
+
+  /* Spine strip */
+  .spine { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+  .spine .chip { font-size:12px; font-weight:500; padding:4px 10px; background:var(--bg-subtle);
+    border:1px solid var(--rule); border-radius:3px; }
+  .spine .arr { color:var(--text-muted); }
+
+  /* Definitions */
+  .defs { display:grid; grid-template-columns:repeat(2,1fr); gap:10px 26px; }
+  .def { font-size:13.5px; line-height:1.5; padding:5px 0; border-bottom:1px solid var(--rule); }
+  .def b { font-weight:600; }
+
+  /* Automation band */
+  .auto { background:var(--purple-soft); border-radius:var(--radius-lg); padding:20px 24px; font-size:14.5px; line-height:1.6; color:var(--text); }
+  .auto b { color:var(--purple); font-weight:600; }
+
+  /* Open questions */
+  .oq { list-style:none; }
+  .oq li { font-size:14px; line-height:1.5; padding:8px 0 8px 16px; position:relative; border-bottom:1px solid var(--rule); }
+  .oq li::before { content:"?"; position:absolute; left:0; color:var(--warn); font-weight:700; }
+
+  .foot { margin-top:48px; padding-top:16px; border-top:1px solid var(--rule); font-size:12.5px; color:var(--text-muted); }
+
+  @media (max-width:880px) {
+    .layout { grid-template-columns:1fr; }
+    .panel-col { position:static; }
+    .theses,.ref,.defs { grid-template-columns:1fr; }
+    .page { padding:40px 22px 72px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="header">
+    <div class="kicker"><span class="pill">Curriculum Design</span><span>Workforce Program</span></div>
+    <div class="title">Curriculum Design — End-to-End Workflow</div>
+    <div class="subtitle">How a training curriculum is designed from a client's job requirements: a phased process plus the rules that generate each artifact. Program-independent method; first instance is the Treasury TO52 AI-Engineer program. Expands the curriculum node of the program-level workflow.</div>
+    <dl class="props">
+      <dt>Method</dt><dd>Backward design — outcomes first, then content, then schedule</dd>
+      <dt>Structure</dt><dd>3 bands · 11 phase steps · shared principle layer</dd>
+      <dt>Status</dt><dd>Scoping locked · content + assignments open · assembly partial</dd>
+    </dl>
+    <div class="hint"><b>Click a phase</b> on the left to see its detail. Principles, definitions, and open questions follow below.</div>
+  </header>
+
+  <!-- Framing -->
+  <section class="sec">
+    <div class="sec-h">Framing — four theses</div>
+    <div class="theses">
+      <div class="thesis"><b>Backward design</b><span>Outcomes first. Define the graduate (target profile), then derive content, then schedule. Every artifact traces back to the profile.</span></div>
+      <div class="thesis"><b>Train orchestration, not coding</b><span>A competency is what the human does to orchestrate delivery. The AI harness writes code and catches implementation errors.</span></div>
+      <div class="thesis"><b>Sourced, not generated</b><span>Every taught fact traces to a vetted external source. AI organizes and explains; it does not author facts.</span></div>
+      <div class="thesis"><b>Reusable engine</b><span>Scoping rules, competency recipe, and module schema live in a shared layer. A new task order reruns the phases against it.</span></div>
+    </div>
+  </section>
+
+  <!-- Flow + panel -->
+  <section class="sec">
+    <div class="sec-h">The flow — 3 bands, 11 phase steps</div>
+    <div class="layout">
+      <div class="flow" id="flow">
+
+        <div class="band-label">Scoping — what to teach &nbsp;·&nbsp; locked</div>
+
+        <button class="stage" data-target="d0"><div class="s-dot">0</div><div class="s-card">
+          <div class="s-head"><span class="s-name">Context</span><span class="badge b-done">done</span></div>
+          <div class="s-sub">Gather and validate inputs.</div></div></button>
+
+        <button class="stage" data-target="d1"><div class="s-dot">1</div><div class="s-card">
+          <div class="s-head"><span class="s-name">Target Profile</span><span class="badge b-done">done</span></div>
+          <div class="s-sub">Define the graduate from the inferred need.</div></div></button>
+
+        <button class="stage" data-target="d2"><div class="s-dot">2</div><div class="s-card">
+          <div class="s-head"><span class="s-name">Premises + Scoping Principles</span><span class="badge b-done">done</span></div>
+          <div class="s-sub">State assumptions; derive Set A and Set B.</div></div></button>
+
+        <button class="stage" data-target="d3"><div class="s-dot">3</div><div class="s-card">
+          <div class="s-head"><span class="s-name">Domain Scoping</span><span class="badge b-done">done</span></div>
+          <div class="s-sub">Decide which domains to teach.</div></div></button>
+
+        <button class="stage" data-target="d4"><div class="s-dot">4</div><div class="s-card">
+          <div class="s-head"><span class="s-name">Competencies</span><span class="badge b-done">done</span></div>
+          <div class="s-sub">Define orchestration behaviors per domain.</div></div></button>
+
+        <button class="stage" data-target="d45"><div class="s-dot">4.5</div><div class="s-card">
+          <div class="s-head"><span class="s-name">Teaching-Order</span><span class="badge b-done">done</span></div>
+          <div class="s-sub">Order domains by dependency.</div></div></button>
+
+        <button class="stage" data-target="d5"><div class="s-dot">5</div><div class="s-card">
+          <div class="s-head"><span class="s-name">Modules + Parameters</span><span class="badge b-done">done</span></div>
+          <div class="s-sub">Select the building blocks per domain.</div></div></button>
+
+        <div class="band-label">Build — content and assignments &nbsp;·&nbsp; open</div>
+
+        <button class="stage" data-target="d8"><div class="s-dot">8</div><div class="s-card">
+          <div class="s-head"><span class="s-name">Content Generation</span><span class="badge b-open">ready</span></div>
+          <div class="s-sub">Source teaching materials per module.</div></div></button>
+
+        <button class="stage" data-target="d6a"><div class="s-dot">6a</div><div class="s-card">
+          <div class="s-head"><span class="s-name">Small-Task Assignments</span><span class="badge b-todo">to do</span></div>
+          <div class="s-sub">Per-module practice tasks.</div></div></button>
+
+        <button class="stage" data-target="d6b"><div class="s-dot">6b</div><div class="s-card">
+          <div class="s-head"><span class="s-name">Small Projects + Traceability</span><span class="badge b-todo">to do</span></div>
+          <div class="s-sub">Cross-module projects; coverage check.</div></div></button>
+
+        <div class="band-label">Assemble — curriculum &nbsp;·&nbsp; partial</div>
+
+        <button class="stage final" data-target="d9"><div class="s-dot">9</div><div class="s-card">
+          <div class="s-head"><span class="s-name">Assemble</span><span class="badge b-partial">partial</span></div>
+          <div class="s-sub">Build the curriculum timeline.</div></div></button>
+
+      </div>
+
+      <div class="panel-col">
+        <div class="panel" id="panel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Principles -->
+  <section class="sec">
+    <div class="sec-h">Principles — the rules that generate each artifact</div>
+
+    <div class="callout">
+      <b>Competency</b> = what the human must do to <b>orchestrate delivery</b> of a domain. The AI harness builds the pieces and catches/mitigates implementation errors; the human owns orchestration — deciding what to build, structuring how it fits the real environment, directing the build, and verifying it actually delivers. The minimum is the <b>orchestration floor</b>: the smallest set of actively-executed delivery skills below which the human cannot get working software out the door. The floor includes a thin recognition vocabulary — enough to understand what the harness flags and direct the fix — not the failure-mode catalog itself (the harness owns catching; the human owns orchestrating). Gaps past the floor close via self-learning (arm 1) or deeper AI-delegation plus judging the output (arm 2) — both point at the same bar.
+    </div>
+
+    <div class="ref">
+      <div class="ref-card">
+        <h4>Set A — evaluate a domain</h4>
+        <div class="purpose">Evaluate domains already on the table. Keep, cut, merge, or redistribute. Filters the candidate list to what is worth teaching.</div>
+        <ul>
+          <li><b>A1 Traceability</b> — no trace to client doc or target profile, cut.</li>
+          <li><b>A2 Granularity</b> — too small, demote to sub-skill; too large, split.</li>
+          <li><b>A3 Non-redundancy</b> — overlaps another domain, merge.</li>
+          <li><b>A4 Umbrella</b> — fully decomposes into others, drop and redistribute.</li>
+          <li><b>A5 Knowability</b> — environment-specific, unknowable pre-job, drop.</li>
+          <li><b>A6 Harness-absorption</b> — coverable by harness or learnable on-the-spot, not standalone; inverse (too deep + job-critical), keep.</li>
+          <li><b>A7 Trait vs trainable</b> — inherent trait, screening criterion not a domain.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h4>Set B — discover missing domains</h4>
+        <div class="purpose">Discover domains the client list omits but the target profile demands. Surface gaps and justify each addition.</div>
+        <ul>
+          <li><b>B1 Gap-from-goal</b> — what a senior must do that no domain covers.</li>
+          <li><b>B2 Delivery-loop completeness</b> — cover find, scope, build, ship, sustain, communicate.</li>
+          <li><b>B3 Environment necessity</b> — domains the client environment forces.</li>
+          <li><b>B4 Triangulation</b> — in real work but absent from standard lists, candidate.</li>
+          <li><b>B5 Evidence-sourced</b> — traces to a source, not speculation.</li>
+          <li><b>B6 Parsimony</b> — add only if it earns a competency; must pass Set A.</li>
+        </ul>
+      </div>
+      <div class="ref-card full">
+        <h4>Set C v3 — draft a domain's competencies</h4>
+        <div class="purpose">Turn a kept domain into its competencies — the orchestration behaviors a graduate must demonstrate, at the orchestration floor.</div>
+        <ul>
+          <li><b>C1 Observable</b> — demonstrable behavior plus evidence, not "understands X."</li>
+          <li><b>C2 Trace</b> — to the target-profile thesis or confirmed client need.</li>
+          <li><b>C3 Parsimony by judgment</b> — as many as the domain needs, no hard cap.</li>
+          <li><b>C4 Foundation floor (thin)</b> — each domain opens with one recognition competency, not mastery.</li>
+          <li><b>C5 Cross-cutting extraction</b> — applies across domains, move to the general layer.</li>
+          <li><b>C6 Concreteness dial</b> — property plus named mechanism; not vague, not assignment-shaped.</li>
+          <li><b>C7 Executed-not-studied</b> — actively done in real delivery, not textbook-only.</li>
+          <li><b>C8 Orchestrate-don't-catch</b> — failure-catching routes to the harness; human keeps recognize-flag, decide-it-matters, direct-fix.</li>
+          <li><b>C9 Readability</b> — reads in one pass; plain headline plus bullets; no jargon in the artifact.</li>
+        </ul>
+        <div class="spine">
+          <span class="chip">Foundation: recognize shape, route a flag</span><span class="arr">→</span>
+          <span class="chip">D1 structure for the requirement</span><span class="arr">→</span>
+          <span class="chip">D2 integrate with real/legacy env</span><span class="arr">→</span>
+          <span class="chip">D3 verify, deploy, hand off</span>
+        </div>
+      </div>
+      <div class="ref-card">
+        <h4>Module derivation</h4>
+        <div class="purpose">Cut and select the building blocks. Derive deterministically from roadmaps, then pick the minimum set per domain.</div>
+        <ul>
+          <li>A module = a cluster of checkpoints from <b>one roadmap</b> (a topic plus its sub-checkpoints). Never mixes roadmaps.</li>
+          <li><b>Preprocess</b> — mechanically cut every roadmap into topic-level modules (shared library, deterministic).</li>
+          <li><b>Assemble</b> — each domain selects the fewest library modules that satisfy its competencies.</li>
+          <li><b>Thin-air module</b> — no roadmap fits a competency: hand-authored, mandatory gap reason, harder review.</li>
+          <li><b>Just enough</b> — complete subtree, no checkpoint in two modules, minimum set per domain.</li>
+        </ul>
+      </div>
+      <div class="ref-card">
+        <h4>Module parameters</h4>
+        <div class="purpose">Per-module settings that drive delivery and assessment.</div>
+        <ul>
+          <li><b>Disposition</b> — teach-specifically / learn-through-project / prereq-screen.</li>
+          <li><b>Assess-source</b> — source-code / action-logs / artifact / proctored-no-agent / engine-run.</li>
+          <li><b>Readiness threshold</b> — test-out for a heterogeneous cohort.</li>
+          <li><b>Client-specific</b> — federal overlay (§6103 / ATO / FedRAMP / FISMA), project-type mapping.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Definitions -->
+  <section class="sec">
+    <div class="sec-h">Definitions</div>
+    <div class="defs">
+      <div class="def"><b>Domain</b> — top scope unit (e.g. backend). Holds competencies and modules. Shared across programs.</div>
+      <div class="def"><b>Competency</b> — a domain's success criterion; the orchestration floor. Not failure-mode knowledge.</div>
+      <div class="def"><b>Orchestration</b> — decide what to build, direct the harness, verify delivery. Not the coding itself.</div>
+      <div class="def"><b>Foundation vs delivery competency</b> — foundation is a thin recognition map; delivery is structural judgment.</div>
+      <div class="def"><b>Sub-behavior</b> — a component action inside a competency, graded with it.</div>
+      <div class="def"><b>Tactical domain</b> — hard-skill, traces to a roadmap. Non-tactical — principle/soft, no roadmap trace.</div>
+      <div class="def"><b>Module</b> — reusable learning unit; checkpoints from one roadmap; ~one week taught or one project.</div>
+      <div class="def"><b>Thin-air module</b> — no roadmap fits; hand-built with a gap reason.</div>
+      <div class="def"><b>Target profile</b> — who the program produces.</div>
+      <div class="def"><b>Premise</b> — an agreed assumption the design follows; a scope gate.</div>
+      <div class="def"><b>Redistribution</b> — drop a domain row, fold its content into others (still taught).</div>
+      <div class="def"><b>Playbook</b> — self-serve reference for an un-taught domain; content only, no modules.</div>
+      <div class="def"><b>Assignment</b> — practice and evidence task; small-task (one module) or small-project (multi-module).</div>
+    </div>
+  </section>
+
+  <!-- Automation -->
+  <section class="sec">
+    <div class="sec-h">Automation vision</div>
+    <div class="auto">
+      End state: a new task order with new job requirements needs only a finalized <b>target profile</b>. The phases then rerun against the shared layer — scoping principles, competency recipe, module library and schema — to generate the curriculum and related artifacts. Per-task-order output is the only new work; the recipes are reused. Maturing the process toward this end state is ongoing.
+    </div>
+  </section>
+
+  <!-- Open questions -->
+  <section class="sec">
+    <div class="sec-h">Open questions</div>
+    <ul class="oq">
+      <li>Approved AI tools on the job — unconfirmed. Make-or-break for the leverage thesis.</li>
+      <li>Core vs playbook split — which specialization domains lose a full taught slot and become playbook/overlay. The build band is oversubscribed.</li>
+      <li>Strict order vs interleaving — whether the teach sequence allows interleaving across stages.</li>
+      <li>Federal context content — firms up once federal outreach yields concrete requirements.</li>
+    </ul>
+  </section>
+
+  <div class="foot">Source of truth: <code>curriculum-design-workflow.md</code> · last updated 2026-06-15 · no personal names (wide-stakeholder share)</div>
+
+</div>
+
+<!-- Hidden phase details -->
+<div id="details" hidden>
+  <div data-id="d0" data-band="Scoping" data-name="Context" data-badge="b-done" data-status="done" data-owner="Curriculum lead"
+    data-purpose="Gather inputs. Pull recent meetings and existing materials, reconcile conflicts (most-recent wins), enumerate and validate sources."
+    data-input="Meeting records, prior materials, client documents."
+    data-artifact="Validated source list."
+    data-principles="Source reconciliation — most-recent wins."
+    data-checkpoint="Inputs validated."></div>
+  <div data-id="d1" data-band="Scoping" data-name="Target Profile" data-badge="b-done" data-status="done" data-owner="Curriculum lead"
+    data-purpose="Define the graduate from the client's inferred need, not the literal job description. Triangulate client docs, partner proposals, and own synthesis."
+    data-input="Client role description, partner proposals, market data."
+    data-artifact="target-profile.md"
+    data-principles="Backward design; client-sourced and neutral for external share."
+    data-checkpoint="Thesis and archetype agreed."></div>
+  <div data-id="d2" data-band="Scoping" data-name="Premises + Scoping Principles" data-badge="b-done" data-status="done" data-owner="Curriculum lead"
+    data-purpose="State the assumptions the design follows from. Derive evaluation rules (Set A) and discovery rules (Set B) from the target profile."
+    data-input="Target profile."
+    data-artifact="premises.md (numbered premises)."
+    data-principles="Each domain added only if it serves a stated premise (scope gate)."
+    data-checkpoint="Premises signed off."></div>
+  <div data-id="d3" data-band="Scoping" data-name="Domain Scoping" data-badge="b-done" data-status="done" data-owner="Curriculum lead"
+    data-purpose="Decide which domains to teach. Understand each by its source content, not its title; trace to a common standard (roadmap.sh); label tactical vs non-tactical."
+    data-input="Premises, client domain list, roadmap.sh."
+    data-artifact="scope-matrix.md (one matrix)."
+    data-principles="Set A (7 evaluate rules), Set B (6 discover rules)."
+    data-checkpoint="Domain set locked."></div>
+  <div data-id="d4" data-band="Scoping" data-name="Competencies" data-badge="b-done" data-status="done" data-owner="Curriculum designer"
+    data-purpose="Per domain, define competencies = what the human does to orchestrate delivery. Observable success criteria, not mastery. Pilot one domain to tune the recipe, then batch."
+    data-input="Locked domain set, target profile."
+    data-artifact="Per-domain competencies.md."
+    data-principles="Set C v3 (nine tests), tactical competency spine."
+    data-checkpoint="Pilot aligned, then competencies signed off."></div>
+  <div data-id="d45" data-band="Scoping" data-name="Teaching-Order" data-badge="b-done" data-status="done" data-owner="Curriculum lead"
+    data-purpose="Compute domain dependency order — which domains precede which. Feeds stage allocation and teach sequence."
+    data-input="Competency sets."
+    data-artifact="teaching-order.md"
+    data-principles="Domains are not time-equivalent; anchor-and-weave (foundation domains upfront, then woven through)."
+    data-checkpoint="Dependency graph and stage allocation finalized."></div>
+  <div data-id="d5" data-band="Scoping" data-name="Modules + Parameters" data-badge="b-done" data-status="done" data-owner="Curriculum designer"
+    data-purpose="Select the building blocks. Modules are cut from roadmaps in a deterministic preprocess pass (library), then selected per domain to satisfy competencies."
+    data-input="Competency sets, roadmap module library."
+    data-artifact="Shared module library + per-domain modules.json."
+    data-principles="Module derivation rule (one roadmap per module), thin-air rule, parameter schema."
+    data-checkpoint="Modules cover competencies; parameters agreed."></div>
+  <div data-id="d8" data-band="Build" data-name="Content Generation" data-badge="b-open" data-status="ready to launch" data-owner="Curriculum designer + content assistant (part-time)"
+    data-purpose="Source teaching materials for taught domains and playbooks for reference domains. Unblocked once modules and parameters lock; runs parallel to small-task assignments."
+    data-input="Modules and parameters."
+    data-artifact="Canonical content docs per module; derived views (slides, notes, tutor)."
+    data-principles="Content-Sourcing SOP — sourced-not-generated, two-tier source store, grading rubric, store-review gate."
+    data-checkpoint="Content reviewed."></div>
+  <div data-id="d6a" data-band="Build" data-name="Small-Task Assignments" data-badge="b-todo" data-status="to do (blocked on content)" data-owner="Curriculum designer"
+    data-purpose="Per-module practice tasks. Creatable once module and parameters exist; needs sourced content to ground tasks."
+    data-input="Modules, parameters, content."
+    data-artifact="Small-task set per module."
+    data-principles="One task set per module; grounded in sourced content."
+    data-checkpoint="Tasks agreed."></div>
+  <div data-id="d6b" data-band="Build" data-name="Small Projects + Traceability" data-badge="b-todo" data-status="to do" data-owner="Curriculum designer"
+    data-purpose="Cross-module integration projects, built with a traceability check — every taught domain, competency, and module covered by at least one assignment; close gaps."
+    data-input="All modules and competencies drafted."
+    data-artifact="Projects + traceability matrix."
+    data-principles="Coverage — every taught item covered by at least one assignment."
+    data-checkpoint="Coverage complete, gaps closed."></div>
+  <div data-id="d9" data-band="Assemble" data-name="Assemble" data-badge="b-partial" data-status="partial (frame set)" data-owner="Curriculum lead"
+    data-purpose="Build the curriculum timeline. Module count and nature set the timeline; the contract window is the ceiling (prune to fit, do not expand). Sequence by dependency order; stage allocation derived here."
+    data-input="Modules, teaching order, content, traceability."
+    data-artifact="curriculum-design.md (one deliverable for internal review and external share)."
+    data-principles="Contract window is the ceiling; sequence by dependency order."
+    data-checkpoint="Final review."></div>
+</div>
+
+<script>
+  (function () {
+    var details = {};
+    document.querySelectorAll('#details > div').forEach(function (d) { details[d.dataset.id] = d.dataset; });
+    var panel = document.getElementById('panel');
+    var stages = document.querySelectorAll('.stage');
+
+    function render(id) {
+      var d = details[id];
+      if (!d) return;
+      panel.innerHTML =
+        '<div class="p-kicker">' + d.band + '</div>' +
+        '<div class="p-title">' + d.name + '</div>' +
+        '<div class="p-badges"><span class="badge ' + d.badge + '">' + d.status + '</span></div>' +
+        row('Purpose', d.purpose) +
+        row('Input', d.input) +
+        row('Artifact', d.artifact) +
+        row('Governing principles', d.principles) +
+        row('Checkpoint', d.checkpoint) +
+        row('Owning role', d.owner);
+    }
+    function row(lbl, val) {
+      return '<div class="p-row"><div class="lbl">' + lbl + '</div><div class="val">' + val + '</div></div>';
+    }
+    stages.forEach(function (s) {
+      s.addEventListener('click', function () {
+        stages.forEach(function (x) { x.classList.remove('active'); });
+        s.classList.add('active');
+        render(s.dataset.target);
+      });
+    });
+    // default: first phase
+    stages[0].classList.add('active');
+    render('d0');
+  })();
+</script>
+
+</body>
+</html>
